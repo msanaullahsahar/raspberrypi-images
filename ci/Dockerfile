@@ -18,7 +18,7 @@ FROM almalinux:9
 RUN dnf -y -q update \
  && dnf -y -q install epel-release \
  && dnf -y -q install appliance-tools dnf-plugins-core patch xz cpio binutils tar gzip \
-                      dosfstools kpartx parted e2fsprogs util-linux \
+                      dosfstools kpartx parted e2fsprogs util-linux createrepo_c \
  && dnf -y -q clean all
 
 # 1) fs.py.patch: lazy-umount /sys at the end of the build (same as the AlmaLinux workflow)
