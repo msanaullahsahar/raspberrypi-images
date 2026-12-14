@@ -96,7 +96,7 @@ enable_uart=1
 hdmi_force_hotplug=1
 EOF_CONFIG
 cat > /boot/cmdline.txt <<'EOF_CMD'
-console=serial0,115200 console=tty1 root=/dev/mmcblk0p2 rootfstype=ext4 rootwait
+console=serial0,115200 console=tty1 root=/dev/mmcblk0p2 rootfstype=ext4 rootwait selinux=0
 EOF_CMD
 # Upstream Raspberry Pi metadata is absent. Disable the installed repository
 # rather than leaving a broken enabled repository that blocks dnf update.
