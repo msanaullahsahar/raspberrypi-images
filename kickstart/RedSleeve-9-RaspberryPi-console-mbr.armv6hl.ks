@@ -182,11 +182,4 @@ chown 0:0 "$INSTALL_ROOT/swapfile"
 [ "$(dd if="$INSTALL_ROOT/swapfile" bs=1 skip=4086 count=10 status=none)" = SWAPSPACE2 ] || {
   echo 'Swap signature missing' >&2; exit 1;
 }
-# Install RTL8188EU firmware for Raspberry Pi Wi-Fi
-mkdir -p /lib/firmware/rtlwifi
-curl -fL --retry 3 \
-  https://raw.githubusercontent.com/wkennington/linux-firmware/master/rtlwifi/rtl8188eufw.bin \
-  -o /lib/firmware/rtlwifi/rtl8188eufw.bin
-chmod 644 /lib/firmware/rtlwifi/rtl8188eufw.bin
-test -s /lib/firmware/rtlwifi/rtl8188eufw.bin || exit 1
 %end
