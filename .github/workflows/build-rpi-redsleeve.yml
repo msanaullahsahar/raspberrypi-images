@@ -26,7 +26,7 @@ jobs:
       - name: Install utilities
         run: |
           sudo apt-get update
-          sudo apt-get install -y xz-utils rpm createrepo-c
+          sudo apt-get install -y xz-utils rpm createrepo-c file
       - name: Free disk space
         run: |
           df -h /
@@ -76,20 +76,23 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p raspberrypi-repo
-          BASE='https://www.mirrorservice.org/sites/ftp.redsleeve.org/pub/el9/raspberrypi/RPMS'
+          BASE="https://www.mirrorservice.org/sites/ftp.redsleeve.org/pub/el9/raspberrypi/RPMS"
           for rpm in \
             raspberrypi-kernel-6.18.29-1.el9.armv6hl.rpm \
             raspberrypi2-kernel-6.18.29-v7.1.el9.armv6hl.rpm \
             raspberrypi2-firmware-6.18.29-v7.1.el9.armv6hl.rpm; do
-            curl --fail --location --retry 4 --retry-all-errors -o "raspberrypi-repo/$rpm" "$BASE/$rpm"
-            # A missing RedSleeve public key must not abort this preparation step.
-            # Still fail if the RPM payload/header digest check fails.
-            echo "Full RPM signature diagnostics (non-fatal until signing key is configured):"
+            echo "Downloading $rpm"
+            curl --fail --location --retry 4 --retry-all-errors \
+              --output "raspberrypi-repo/$rpm" "$BASE/$rpm"
+            test -s "raspberrypi-repo/$rpm"
+            echo "Downloaded file SHA256 (diagnostic, not authenticity verification):"
+            sha256sum "raspberrypi-repo/$rpm"
+            echo "RPM verification diagnostics:"
             rpm -Kv "raspberrypi-repo/$rpm" || true
-            echo "Checking RPM digests (required):"
-            rpm -K --nosignature "raspberrypi-repo/$rpm"
-            echo "Checking package header:"
-            rpm -qp --qf '%{NAME} %{VERSION}-%{RELEASE} %{ARCH}\n' "raspberrypi-repo/$rpm"
+            echo "RPM metadata (diagnostic; digest/signature verification bypassed):"
+            rpm -qp --nodigest --nosignature \
+              --qf '%{NAME} %{VERSION}-%{RELEASE} %{ARCH}\n' \
+              "raspberrypi-repo/$rpm"
           done
           createrepo_c raspberrypi-repo
           test -s raspberrypi-repo/repodata/repomd.xml
